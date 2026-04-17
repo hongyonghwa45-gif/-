@@ -1,0 +1,321 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "A user of the application.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "name": { "type": "string" },
+        "teamIds": { 
+          "type": "array", 
+          "items": { "type": "string" },
+          "description": "The IDs of the teams the user belongs to." 
+        },
+        "lastTeamId": { "type": "string", "description": "The ID of the last active team." },
+        "linkedPlayers": {
+          "type": "object",
+          "description": "Map of teamId to linked playerId."
+        }
+      },
+      "required": ["uid", "email"]
+    },
+    "Team": {
+      "title": "Team",
+      "description": "A team that shares a roster.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "code": { "type": "string", "description": "A unique 6-character code to join the team." },
+        "ownerId": { "type": "string" },
+        "authorizedRecorders": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of user UIDs who are authorized to record stats for this team."
+        },
+        "members": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of user UIDs who are members of this team."
+        },
+        "memberEmails": {
+          "type": "object",
+          "description": "Map of user UID to email."
+        },
+        "memberNames": {
+          "type": "object",
+          "description": "Map of user UID to name."
+        },
+        "linkRequests": {
+          "type": "object",
+          "description": "Map of user UID to requested playerId."
+        },
+        "players": {
+          "type": "array",
+          "items": { "$ref": "#/entities/Player" },
+          "description": "The team's roster."
+        },
+        "tournaments": {
+          "type": "array",
+          "items": { "$ref": "#/entities/Tournament" },
+          "description": "The team's tournaments."
+        },
+        "formations": {
+          "type": "array",
+          "items": { "$ref": "#/entities/Formation" },
+          "description": "The team's saved formations."
+        }
+      },
+      "required": ["id", "name", "code", "ownerId", "members"]
+    },
+    "Player": {
+      "title": "Player",
+      "description": "A player on the team's roster.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "number": { "type": "number" },
+        "line": { "type": "number" },
+        "subPos": { "type": "string" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "onCourt": { "type": "boolean" },
+        "isPro": { "type": "boolean" }
+      },
+      "required": ["id", "name", "number", "line", "subPos", "x", "y", "onCourt"]
+    },
+    "Tournament": {
+      "title": "Tournament",
+      "description": "A tournament the team participated in.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "date": { "type": "string" }
+      },
+      "required": ["id", "name", "date"]
+    },
+    "Match": {
+      "title": "Match",
+      "description": "A match played by the team.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "date": { "type": "string" },
+        "opponent": { "type": "string" },
+        "opponentTeamId": { "type": "string" },
+        "tournamentId": { "type": "string" },
+        "leagueId": { "type": "string" },
+        "setScores": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "setNumber": { "type": "number" },
+              "ourScore": { "type": "number" },
+              "opponentScore": { "type": "number" }
+            }
+          }
+        }
+      },
+      "required": ["id", "date", "opponent", "tournamentId", "setScores"]
+    },
+    "StatRecord": {
+      "title": "StatRecord",
+      "description": "A statistical record for a player in a match.",
+      "type": "object",
+      "properties": {
+        "playerId": { "type": "string" },
+        "matchId": { "type": "string" },
+        "setNumber": { "type": "number" },
+        "attackKill": { "type": "number" },
+        "attackError": { "type": "number" },
+        "attackBlocked": { "type": "number" },
+        "attackRebound": { "type": "number" },
+        "serveAce": { "type": "number" },
+        "serveError": { "type": "number" },
+        "serveSuccess": { "type": "number" },
+        "blockKill": { "type": "number" },
+        "blockSuccess": { "type": "number" },
+        "digSuccess": { "type": "number" },
+        "digFail": { "type": "number" },
+        "receiveExcellent": { "type": "number" },
+        "receiveSuccess": { "type": "number" },
+        "receiveFail": { "type": "number" },
+        "netError": { "type": "number" },
+        "lineOut": { "type": "number" },
+        "otherError": { "type": "number" },
+        "setAssist": { "type": "number" },
+        "setError": { "type": "number" },
+        "clutchPoints": { "type": "number" }
+      },
+      "required": ["playerId", "matchId", "setNumber"]
+    },
+    "Formation": {
+      "title": "Formation",
+      "description": "A saved formation of players on the court.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "players": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "playerId": { "type": "string" },
+              "x": { "type": "number" },
+              "y": { "type": "number" },
+              "line": { "type": "number" }
+            }
+          }
+        }
+      },
+      "required": ["id", "name", "players"]
+    },
+    "League": {
+      "title": "League",
+      "description": "A league containing multiple teams.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "name": { "type": "string" },
+        "description": { "type": "string" },
+        "ownerId": { "type": "string" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "teamIds": { 
+          "type": "array", 
+          "items": { "type": "string" } 
+        },
+        "status": { 
+          "type": "string", 
+          "enum": ["active", "completed", "draft", "pending"] 
+        },
+        "type": { "type": "string", "enum": ["league", "tournament"] },
+        "location": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "bracketSize": { "type": "number" },
+        "groups": { "type": "object" },
+        "bracket": { "type": "object" },
+        "joinRequests": { "type": "array", "items": { "type": "string" } },
+        "joinRequestsData": { "type": "object" },
+        "teamsData": { "type": "object" }
+      },
+      "required": ["name", "ownerId", "createdAt", "teamIds", "status"]
+    },
+    "LeagueMatch": {
+      "title": "LeagueMatch",
+      "description": "A match within a league.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "leagueId": { "type": "string" },
+        "date": { "type": "string" },
+        "time": { "type": "string" },
+        "homeTeamId": { "type": "string" },
+        "homeTeamName": { "type": "string" },
+        "awayTeamId": { "type": "string" },
+        "awayTeamName": { "type": "string" },
+        "status": { 
+          "type": "string",
+          "enum": ["scheduled", "completed"]
+        },
+        "result": {
+          "type": "object",
+          "properties": {
+            "homeScore": { "type": "number" },
+            "awayScore": { "type": "number" }
+          }
+        }
+      },
+      "required": ["id", "leagueId", "date", "time", "homeTeamId", "homeTeamName", "awayTeamId", "awayTeamName", "status"]
+    },
+    "Post": {
+      "title": "Post",
+      "description": "A community post.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "title": { "type": "string" },
+        "content": { "type": "string" },
+        "authorId": { "type": "string" },
+        "authorName": { "type": "string" },
+        "category": { "type": "string", "enum": ["notice", "free"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "views": { "type": "number" }
+      },
+      "required": ["id", "title", "content", "authorId", "authorName", "category", "createdAt"]
+    },
+    "LeagueMatchRecord": {
+      "title": "LeagueMatchRecord",
+      "description": "A statistical record for a player in a league match.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "leagueMatchId": { "type": "string" },
+        "teamId": { "type": "string" },
+        "playerId": { "type": "string" },
+        "playerName": { "type": "string" },
+        "setNumber": { "type": "number" },
+        "attackKill": { "type": "number" },
+        "attackError": { "type": "number" },
+        "attackBlocked": { "type": "number" },
+        "attackRebound": { "type": "number" },
+        "serveAce": { "type": "number" },
+        "serveError": { "type": "number" },
+        "serveSuccess": { "type": "number" },
+        "blockKill": { "type": "number" },
+        "blockSuccess": { "type": "number" },
+        "digSuccess": { "type": "number" },
+        "digFail": { "type": "number" },
+        "receiveExcellent": { "type": "number" },
+        "receiveSuccess": { "type": "number" },
+        "receiveFail": { "type": "number" },
+        "netError": { "type": "number" },
+        "lineOut": { "type": "number" },
+        "otherError": { "type": "number" },
+        "setAssist": { "type": "number" },
+        "setError": { "type": "number" }
+      },
+      "required": ["id", "leagueMatchId", "teamId", "playerId", "playerName", "setNumber"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/User" },
+      "description": "User profiles."
+    },
+    "/teams/{teamId}": {
+      "schema": { "$ref": "#/entities/Team" },
+      "description": "Teams."
+    },
+    "/teams/{teamId}/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/Match" },
+      "description": "Matches for a team."
+    },
+    "/teams/{teamId}/records/{recordId}": {
+      "schema": { "$ref": "#/entities/StatRecord" },
+      "description": "Stat records for a team."
+    },
+    "/leagues/{leagueId}": {
+      "schema": { "$ref": "#/entities/League" },
+      "description": "Leagues."
+    },
+    "/leagueMatches/{matchId}": {
+      "schema": { "$ref": "#/entities/LeagueMatch" },
+      "description": "Matches within leagues."
+    },
+    "/posts/{postId}": {
+      "schema": { "$ref": "#/entities/Post" },
+      "description": "Community posts."
+    },
+    "/leagueMatchRecords/{recordId}": {
+      "schema": { "$ref": "#/entities/LeagueMatchRecord" },
+      "description": "Stat records for league matches."
+    }
+  }
+}
